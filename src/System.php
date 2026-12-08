@@ -1491,15 +1491,15 @@ trait System
                             $this->ok = !empty($this->rawParameters['state']);
                             if ($this->ok) {
                                 $state = $this->rawParameters['state'];
-                                $parts = explode('.', $state);
+                                $parts = explode('.', $state, 3);
                                 $session->openSession();
                                 if (!empty($session->getId()) && (count($parts) > 1) && ($session->getId() !== $parts[1]) &&
                                     ($parts[1] !== 'platformStorage')) {  // Reset to original session
                                     $this->onMigrateSession($session, $parts[1]);
                                 }
-                                $usePlatformStorage = str_ends_with($state, '.platformStorage');
+                                $usePlatformStorage = (count($parts) > 1) && ($parts[1] === 'platformStorage');
                                 if ($usePlatformStorage) {
-                                    $state = substr($state, 0, -16);
+                                    $state = $parts[0];
                                 }
                                 $this->onAuthenticate($state, $nonce, $usePlatformStorage);
                                 if (!$this->ok && !$disableCookieCheck) {

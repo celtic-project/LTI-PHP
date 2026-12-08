@@ -781,10 +781,15 @@ class Tool
     protected function onAuthenticate(string $state, string $nonce, bool $usePlatformStorage): void
     {
         $target = $this->getStorageTarget();
-        $usePlatformStorage = $usePlatformStorage && !empty($target);
+        if ($usePlatformStorage) {
+            $parts = explode('.', $this->rawParameters['state'], 3);
+            if (empty($target) && (count($parts) > 2)) {
+                $target = $parts[2];
+            }
+            $usePlatformStorage = $usePlatformStorage && !empty($target);
+        }
         $session = Session::getSessionClient();
         $existingSession = !$session->openSession();
-        $parts = explode('.', $state);
         if ($session->hasItem('ceLTIc_lti_authentication_requests')) {
             $expired = false;
             $auth = $session->getItem('ceLTIc_lti_authentication_requests');
@@ -793,9 +798,6 @@ class Tool
                     $expired = true;
                     unset($auth[$key]);
                 }
-            }
-            if (str_ends_with($state, '.platformStorage')) {
-                $state = substr($state, 0, -16);
             }
             if (!isset($auth[$state]) || ($nonce !== $auth[$state]['nonce'])) {
                 $this->setReason('Invalid \'state\' parameter value and/or \'nonce\' claim value');
@@ -819,7 +821,6 @@ class Tool
                 $this->output = Util::sendForm(\urldecode($_SERVER['REQUEST_URI']), $this->rawParameters, '', $javascript);
                 $this->doExit();
             } elseif (!empty(($this->rawParameters['_storage_check']))) {
-                $state = $parts[0];
                 $parts = explode('.', $this->rawParameters['_storage_check']);
                 if ((count($parts) !== 2) || ($parts[0] !== $state) || ($parts[1] !== $nonce)) {
                     $this->setReason('Invalid \'state\' and/or \'nonce\' values');
@@ -2265,7 +2266,7 @@ EOD;
             $oauthRequest = OAuth\OAuthRequest::from_request();
             $target = $this->getStorageTarget();
             $usePlatformStorage = !empty($target);
-            $session_id = '';
+            $sessionId = '';
             if ($usePlatformStorage) {
                 $usePlatformStorage = !$cookie->hasCookie($session->getName()) || ($cookie->getValue($session->getName()) !== $session->getId());
             }
@@ -2276,7 +2277,7 @@ EOD;
                     }
                 } elseif (!$cookie->hasCookie($session->getName()) || ($cookie->getValue($session->getName()) !== $session->getId())) {
                     if (!$usePlatformStorage) {
-                        $session_id = '.' . $session->getId();
+                        $sessionId = '.' . $session->getId();
                     }
                     if ($cookie->numCookies() <= 0) {
                         Util::setTestCookie();
@@ -2285,7 +2286,7 @@ EOD;
             }
             do {
                 $state = Util::getRandomString();
-                $nonce = new PlatformNonce($this->platform, "{$state}{$session_id}");
+                $nonce = new PlatformNonce($this->platform, "{$state}{$sessionId}");
                 $ok = !$nonce->load();
             } while (!$ok);
             $nonce->expires = time() + Tool::$stateLife;
@@ -2550,7 +2551,7 @@ window.addEventListener('message', function (event) {
           if (document.getElementById('id__storage_check')) {
             document.getElementById('id__storage_check').value = state + '.' + event.data.value;
           } else if (document.getElementById('id_state')) {
-            document.getElementById('id_state').value += '.platformStorage';
+            document.getElementById('id_state').value += '.platformStorage' + '.' + encodeURIComponent(target);
           }
           submitForm();
         }
