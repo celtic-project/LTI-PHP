@@ -523,7 +523,7 @@ class Platform
      *
      * @return never
      */
-    public function sendAccessToken($supportedScopes): never
+    public function sendAccessToken(array $supportedScopes): never
     {
         $this->ok = false;
         $this->output = '';
