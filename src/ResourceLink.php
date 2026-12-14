@@ -1423,7 +1423,7 @@ EOD;
                 if ($ok) {
                     $ltiOutcome->setValue($value / 100);
                     $ltiOutcome->type = OutcomeType::Decimal;
-                    $litOutcome->setPointsPossible(1);
+                    $ltiOutcome->setPointsPossible(1);
                 }
             } elseif ($type === OutcomeType::Ratio) {
                 $parts = explode('/', $value, 2);
@@ -1431,7 +1431,7 @@ EOD;
                 if ($ok) {
                     $ltiOutcome->setValue($parts[0] / $parts[1]);
                     $ltiOutcome->type = OutcomeType::Decimal;
-                    $litOutcome->setPointsPossible(1);
+                    $ltiOutcome->setPointsPossible(1);
                 }
 // Convert letter_af to letter_af_plus or text
             } elseif ($type === OutcomeType::LetterAF) {
