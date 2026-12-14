@@ -109,7 +109,7 @@ class ContentItem
     {
         $obj = $this->toJsonObject();
 
-        return json_encode($obj, JSON_UNESCAPED_SLASHES);
+        return Util::jsonEncode($obj, JSON_UNESCAPED_SLASHES);
     }
 
     /**

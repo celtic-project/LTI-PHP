@@ -1265,6 +1265,19 @@ EOD;
     }
 
     /**
+     * Encode JSON as a string.
+     *
+     * @param mixed $value  The value to be encoded
+     * @param int $flags    Bitmask of flags to apply (default is none, but JSON_INVALID_UTF8_SUBSTITUTE is always applied)
+     *
+     * @return string|false
+     */
+    public static function jsonEncode(mixed $value, int $flags = 0): string|false
+    {
+        return \json_encode($value, $flags | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    /**
      * Decode a JSON string.
      *
      * @param string|null $str   The JSON string to be decoded

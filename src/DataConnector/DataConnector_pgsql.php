@@ -170,9 +170,9 @@ EOD;
     public function savePlatform(Platform $platform): bool
     {
         $id = $platform->getRecordId();
-        $profile = (!empty($platform->profile)) ? json_encode($platform->profile) : null;
+        $profile = (!empty($platform->profile)) ? Util::jsonEncode($platform->profile) : null;
         $this->fixPlatformSettings($platform, true);
-        $settingsValue = json_encode($platform->getSettings());
+        $settingsValue = Util::jsonEncode($platform->getSettings());
         $this->fixPlatformSettings($platform, false);
         $time = time();
         $now = date("{$this->dateFormat} {$this->timeFormat}", $time);
@@ -584,7 +584,7 @@ EOD;
                 $context->title,
                 $context->ltiContextId,
                 $context->type,
-                json_encode($context->getSettings()),
+                Util::jsonEncode($context->getSettings()),
                 $now
             ];
         } else {
@@ -597,7 +597,7 @@ EOD;
                 $context->title,
                 $context->ltiContextId,
                 $context->type,
-                json_encode($context->getSettings()),
+                Util::jsonEncode($context->getSettings()),
                 $now,
                 $consumer_pk,
                 $id
@@ -820,7 +820,7 @@ EOD;
                 $contextId,
                 $resourceLink->title,
                 $resourceLink->getId(),
-                json_encode($resourceLink->getSettings()),
+                Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now
@@ -836,7 +836,7 @@ EOD;
                 $consumerId,
                 $resourceLink->title,
                 $resourceLink->getId(),
-                json_encode($resourceLink->getSettings()),
+                Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now,
@@ -853,7 +853,7 @@ EOD;
             $params = [
                 $resourceLink->title,
                 $resourceLink->getId(),
-                json_encode($resourceLink->getSettings()),
+                Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now,
@@ -1211,7 +1211,7 @@ VALUES ($1, $2, $3, $4, $5, $5)
 EOD;
                 $params = [
                     $consumer_pk,
-                    json_encode($accessToken->scopes, JSON_UNESCAPED_SLASHES),
+                    Util::jsonEncode($accessToken->scopes, JSON_UNESCAPED_SLASHES),
                     $accessToken->token,
                     $expires,
                     $now
@@ -1223,7 +1223,7 @@ SET scopes = $1, token = $2, expires = $3, updated = $4
 WHERE (consumer_pk = $5)
 EOD;
                 $params = [
-                    json_encode($accessToken->scopes, JSON_UNESCAPED_SLASHES),
+                    Util::jsonEncode($accessToken->scopes, JSON_UNESCAPED_SLASHES),
                     $accessToken->token,
                     $expires,
                     $now,
@@ -1594,11 +1594,11 @@ EOD;
                 $tool->secret,
                 $tool->messageUrl,
                 $tool->initiateLoginUrl,
-                json_encode($tool->redirectionUris),
+                Util::jsonEncode($tool->redirectionUris),
                 $tool->rsaKey,
                 $tool->ltiVersion ? $tool->ltiVersion->value : '',
                 $tool->signatureMethod,
-                json_encode($tool->getSettings()),
+                Util::jsonEncode($tool->getSettings()),
                 $tool->enabled ? 't' : 'f',
                 $from,
                 $until,
@@ -1618,11 +1618,11 @@ EOD;
                 $tool->secret,
                 $tool->messageUrl,
                 $tool->initiateLoginUrl,
-                json_encode($tool->redirectionUris),
+                Util::jsonEncode($tool->redirectionUris),
                 $tool->rsaKey,
                 $tool->ltiVersion ? $tool->ltiVersion->value : '',
                 $tool->signatureMethod,
-                json_encode($tool->getSettings()),
+                Util::jsonEncode($tool->getSettings()),
                 $tool->enabled ? 't' : 'f',
                 $from,
                 $until,

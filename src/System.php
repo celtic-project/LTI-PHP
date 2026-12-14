@@ -1671,7 +1671,7 @@ trait System
                     } elseif (isset($mapping['isContentItemSelection']) && $mapping['isContentItemSelection']) {
                         $value = $this->checkClaimArray($claim, $value, false);
                         if (is_array($value)) {
-                            $value = json_encode($value, JSON_UNESCAPED_SLASHES);
+                            $value = Util::jsonEncode($value, JSON_UNESCAPED_SLASHES);
                         }
                     } elseif (isset($mapping['isBoolean']) && $mapping['isBoolean']) {
                         $value = $this->checkClaimBoolean($claim, $value, false, $generateWarnings);
@@ -1770,7 +1770,7 @@ trait System
                     if (is_null($value)) {
                         $value = '';
                     } elseif (is_object($value)) {
-                        $value = json_encode($value);
+                        $value = Util::jsonEncode($value);
                     } elseif (!is_string($value)) {
                         if (Util::$strictMode) {
                             $this->setReason("Properties of the '{$claim}' claim object must have string or object values (" . gettype($value) . ' found)');
@@ -1808,7 +1808,7 @@ trait System
                     unset($payload->{$attrName});
                 }
             }
-            $this->messageParameters['unmapped_claims'] = json_encode($payload);
+            $this->messageParameters['unmapped_claims'] = Util::jsonEncode($payload);
         }
     }
 

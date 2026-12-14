@@ -85,7 +85,7 @@ class AssessmentControl extends Service
         if (!empty($assessmentControlAction->message)) {
             $json['reason_msg'] = $assessmentControlAction->message;
         }
-        $data = json_encode($json);
+        $data = Util::jsonEncode($json);
         $http = $this->send('POST', null, $data);
         if ($http->ok && Util::isObject($http->responseJson, 'Response body')) {
             $http->ok = !empty($http->responseJson->status) && is_string($http->responseJson->status);

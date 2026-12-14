@@ -104,7 +104,7 @@ class ToolSettings extends Service
         if ($http->ok) {
             if ($this->simple) {
                 if (Util::isObject($http->responseJson, 'Response body')) {
-                    $response = Util::jsonDecode(json_encode($http->responseJson), true);
+                    $response = Util::jsonDecode(Util::jsonEncode($http->responseJson), true);
                     if (is_array($response)) {
                         $response = $this->checkSettings($response);
                     } else {
@@ -123,7 +123,7 @@ class ToolSettings extends Service
                                 Util::setMessage(true, 'The custom element must be an object');
                                 $response = false;
                             } else {
-                                $settings = Util::jsonDecode(json_encode($level->custom), true);
+                                $settings = Util::jsonDecode(Util::jsonEncode($level->custom), true);
                                 if (is_array($settings)) {
                                     unset($settings['@id']);
                                     $settings = $this->checkSettings($settings);
@@ -173,9 +173,9 @@ class ToolSettings extends Service
                     '@context' => 'http://purl.imsglobal.org/ctx/lti/v2/ToolSettings',
                     '@graph' => [$level]
             ];
-            $body = json_encode($obj);
+            $body = Util::jsonEncode($obj);
         } else {
-            $body = json_encode($settings);
+            $body = Util::jsonEncode($settings);
         }
 
         $response = parent::send('PUT', null, $body);

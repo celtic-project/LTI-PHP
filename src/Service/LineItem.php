@@ -332,7 +332,7 @@ class LineItem extends AssignmentGrade
             $json->submissionReview = $lineItem->submissionReview->toJsonObject();
         }
 
-        return json_encode($json);
+        return Util::jsonEncode($json);
     }
 
 }

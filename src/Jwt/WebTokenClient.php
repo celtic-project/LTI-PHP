@@ -323,7 +323,7 @@ class WebTokenClient implements ClientInterface
                             $jwks = $this->fetchPublicKey($jwksUrl, $this->getHeader('kid'));
                             $ok = $jwsVerifier->verifyWithKeySet($this->jwt, $jwks, 0);
                             if ($ok) {
-                                $publicKey = json_encode($jwks->get($this->getHeader('kid'))->all());
+                                $publicKey = Util::jsonEncode($jwks->get($this->getHeader('kid'))->all());
                             }
                         } elseif (!empty($publicKey)) {
                             $json = Util::jsonDecode($publicKey, true);  // Check if public key is in PEM or JWK format
@@ -407,7 +407,7 @@ class WebTokenClient implements ClientInterface
             ]
         );
         $jwsBuilder = new Signature\JWSBuilder($algorithmManager);
-        $jsonPayload = json_encode($payload);
+        $jsonPayload = Util::jsonEncode($payload);
         $jws = $jwsBuilder->create()
             ->withPayload($jsonPayload)
             ->addSignature($jwk, $headers)

@@ -6,6 +6,7 @@ namespace ceLTIc\LTI\Service;
 use ceLTIc\LTI\Platform;
 use ceLTIc\LTI\User;
 use ceLTIc\LTI\Outcome;
+use ceLTIc\LTI\Util;
 
 /**
  * Class to implement the Score service
@@ -85,7 +86,7 @@ class Score extends AssignmentGrade
                 $json['submission']['submittedAt'] = date_format($ltiOutcome->submissionCompleted, 'Y-m-d\TH:i:s.uP');
             }
         }
-        $data = json_encode($json);
+        $data = Util::jsonEncode($json);
         $http = $this->send('POST', null, $data);
 
         return $http->ok;

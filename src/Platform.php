@@ -1101,7 +1101,7 @@ EOD;
             $this->output = Util::sendForm($parameters['redirect_uri'], $this->messageParameters);
             $this->doExit();
         } else {
-            $this->output = \json_encode($this->messageParameters, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+            $this->output = Util::jsonEncode($this->messageParameters, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
             $this->doExit('application/json', 400, 'Bad Request');
         }
     }

@@ -614,12 +614,12 @@ class Tool
         $secret = Util::getRandomString(12);
         $toolProxy = new MediaType\ToolProxy($this, $toolProxyService, $secret);
         $http = $this->platform->doServiceRequest($toolProxyService, 'POST', 'application/vnd.ims.lti.v2.toolproxy+json',
-            json_encode($toolProxy));
+            Util::jsonEncode($toolProxy));
         $ok = $http->ok && ($http->status === 201) && !empty($http->responseJson->tool_proxy_guid);
         if ($ok) {
             $this->platform->setKey($http->responseJson->tool_proxy_guid);
             $this->platform->secret = $toolProxy->security_contract->shared_secret;
-            $this->platform->toolProxy = json_encode($toolProxy);
+            $this->platform->toolProxy = Util::jsonEncode($toolProxy);
             $this->platform->save();
         }
 
@@ -1118,7 +1118,7 @@ class Tool
     {
         if ($this->ok) {
             $parameters = Util::getRequestParameters();
-            $body = json_encode($toolConfig);
+            $body = Util::jsonEncode($toolConfig);
             $headers = "Content-type: application/json; charset=UTF-8";
             if (!empty($parameters['registration_token'])) {
                 $headers .= "\nAuthorization: Bearer {$parameters['registration_token']}";

@@ -170,9 +170,9 @@ EOD;
     public function savePlatform(Platform $platform): bool
     {
         $id = $platform->getRecordId();
-        $profile = (!empty($platform->profile)) ? json_encode($platform->profile) : null;
+        $profile = (!empty($platform->profile)) ? Util::jsonEncode($platform->profile) : null;
         $this->fixPlatformSettings($platform, true);
-        $settingsValue = json_encode($platform->getSettings());
+        $settingsValue = Util::jsonEncode($platform->getSettings());
         $this->fixPlatformSettings($platform, false);
         $time = time();
         $now = date("{$this->dateFormat} {$this->timeFormat}", $time);
@@ -574,7 +574,7 @@ EOD;
                 $context->title,
                 $context->ltiContextId,
                 $context->type,
-                json_encode($context->getSettings()),
+                Util::jsonEncode($context->getSettings()),
                 $now,
                 $now
             ];
@@ -588,7 +588,7 @@ EOD;
                 $context->title,
                 $context->ltiContextId,
                 $context->type,
-                json_encode($context->getSettings()),
+                Util::jsonEncode($context->getSettings()),
                 $now,
                 $context->getPlatform()->getRecordId(),
                 $id
@@ -808,7 +808,7 @@ EOD;
                 $contextId,
                 $resourceLink->title,
                 $resourceLink->getId(),
-                json_encode($resourceLink->getSettings()),
+                Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now,
@@ -825,7 +825,7 @@ EOD;
                 $consumerId,
                 $resourceLink->title,
                 $resourceLink->getId(),
-                json_encode($resourceLink->getSettings()),
+                Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now,
@@ -842,7 +842,7 @@ EOD;
             $params = [
                 $resourceLink->title,
                 $resourceLink->getId(),
-                json_encode($resourceLink->getSettings()),
+                Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now,
@@ -1191,7 +1191,7 @@ EOD;
             $ok = parent::saveAccessToken($accessToken);
         } else {
             $consumer_pk = $accessToken->getPlatform()->getRecordId();
-            $scopes = json_encode($accessToken->scopes, JSON_UNESCAPED_SLASHES);
+            $scopes = Util::jsonEncode($accessToken->scopes, JSON_UNESCAPED_SLASHES);
             $token = $accessToken->token;
             $expires = date("{$this->dateFormat} {$this->timeFormat}", $accessToken->expires);
             $time = time();
@@ -1590,11 +1590,11 @@ EOD;
                 $tool->secret,
                 $tool->messageUrl,
                 $tool->initiateLoginUrl,
-                json_encode($tool->redirectionUris),
+                Util::jsonEncode($tool->redirectionUris),
                 $tool->rsaKey,
                 $tool->ltiVersion ? $tool->ltiVersion->value : '',
                 $tool->signatureMethod,
-                json_encode($tool->getSettings()),
+                Util::jsonEncode($tool->getSettings()),
                 $tool->enabled,
                 $from,
                 $until,
@@ -1615,11 +1615,11 @@ EOD;
                 $tool->secret,
                 $tool->messageUrl,
                 $tool->initiateLoginUrl,
-                json_encode($tool->redirectionUris),
+                Util::jsonEncode($tool->redirectionUris),
                 $tool->rsaKey,
                 $tool->ltiVersion ? $tool->ltiVersion->value : '',
                 $tool->signatureMethod,
-                json_encode($tool->getSettings()),
+                Util::jsonEncode($tool->getSettings()),
                 $tool->enabled,
                 $from,
                 $until,

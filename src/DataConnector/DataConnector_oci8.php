@@ -187,9 +187,9 @@ EOD;
         $consumerKey = $platform->getKey();
         $protected = ($platform->protected) ? 1 : 0;
         $enabled = ($platform->enabled) ? 1 : 0;
-        $profile = (!empty($platform->profile)) ? json_encode($platform->profile) : null;
+        $profile = (!empty($platform->profile)) ? Util::jsonEncode($platform->profile) : null;
         $this->fixPlatformSettings($platform, true);
-        $settingsValue = json_encode($platform->getSettings());
+        $settingsValue = Util::jsonEncode($platform->getSettings());
         $this->fixPlatformSettings($platform, false);
         $time = time();
         $now = date("{$this->dateFormat} {$this->timeFormat}", $time);
@@ -603,7 +603,7 @@ EOD;
     {
         $time = time();
         $now = date("{$this->dateFormat} {$this->timeFormat}", $time);
-        $settingsValue = json_encode($context->getSettings());
+        $settingsValue = Util::jsonEncode($context->getSettings());
         $id = $context->getRecordId();
         $consumer_pk = $context->getPlatform()->getRecordId();
         if (empty($id)) {
@@ -847,7 +847,7 @@ EOD;
         }
         $time = time();
         $now = date("{$this->dateFormat} {$this->timeFormat}", $time);
-        $settingsValue = json_encode($resourceLink->getSettings());
+        $settingsValue = Util::jsonEncode($resourceLink->getSettings());
         if (!is_null($resourceLink->getContext())) {
             $consumerId = null;
             $contextId = $resourceLink->getContext()->getRecordId();
@@ -1257,7 +1257,7 @@ EOD;
             $ok = parent::saveAccessToken($accessToken);
         } else {
             $consumer_pk = $accessToken->getPlatform()->getRecordId();
-            $scopes = json_encode($accessToken->scopes, JSON_UNESCAPED_SLASHES);
+            $scopes = Util::jsonEncode($accessToken->scopes, JSON_UNESCAPED_SLASHES);
             $token = $accessToken->token;
             $expires = date("{$this->dateFormat} {$this->timeFormat}", $accessToken->expires);
             $time = time();
@@ -1649,9 +1649,9 @@ EOD;
         $id = $tool->getRecordId();
         $consumerKey = $tool->getKey();
         $enabled = ($tool->enabled) ? 1 : 0;
-        $redirectionUrisValue = json_encode($tool->redirectionUris);
+        $redirectionUrisValue = Util::jsonEncode($tool->redirectionUris);
         $this->fixToolSettings($tool, true);
-        $settingsValue = json_encode($tool->getSettings());
+        $settingsValue = Util::jsonEncode($tool->getSettings());
         $this->fixToolSettings($tool, false);
         $time = time();
         $now = date("{$this->dateFormat} {$this->timeFormat}", $time);
