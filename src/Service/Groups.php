@@ -114,7 +114,12 @@ class Groups extends Service
      */
     public function get(bool $allowNonSets = false, ?User $user = null, ?int $limit = null): bool
     {
-        $ok = $this->getGroupSets($limit);
+        if (!empty($this->groupSetsEndpoint)) {
+            $ok = $this->getGroupSets($limit);
+        } else {
+            $ok = true;
+            $this->context->groupSets = [];
+        }
         if ($ok) {
             $ok = $this->getGroups($allowNonSets, $user, $limit);
         }
@@ -154,7 +159,7 @@ class Groups extends Service
             $endpoint = $this->endpoint;
             do {
                 $http = $this->send('GET', $parameters);
-                $ok = $http->ok;
+                $ok = $http->ok && Util::isObject($http->responseJson, 'Response body');
                 $url = '';
                 if ($ok) {
                     $sets = Util::checkArray($http->responseJson, 'sets', true);
@@ -239,7 +244,7 @@ class Groups extends Service
             $endpoint = $this->endpoint;
             do {
                 $http = $this->send('GET', $parameters);
-                $ok = $http->ok;
+                $ok = $http->ok && Util::isObject($http->responseJson, 'Response body');
                 $url = '';
                 if ($ok) {
                     $jsongroups = Util::checkArray($http->responseJson, 'groups', true);
