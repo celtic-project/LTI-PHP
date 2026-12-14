@@ -134,18 +134,18 @@ EOD;
             $platform->enabled = (intval($row['enabled']) === 1);
             $platform->enableFrom = null;
             if (!is_null($row['enable_from'])) {
-                $platform->enableFrom = strtotime($row['enable_from']);
+                $platform->enableFrom = static::strToTime($row['enable_from']);
             }
             $platform->enableUntil = null;
             if (!is_null($row['enable_until'])) {
-                $platform->enableUntil = strtotime($row['enable_until']);
+                $platform->enableUntil = static::strToTime($row['enable_until']);
             }
             $platform->lastAccess = null;
             if (!is_null($row['last_access'])) {
-                $platform->lastAccess = strtotime($row['last_access']);
+                $platform->lastAccess = static::strToTime($row['last_access']);
             }
-            $platform->created = strtotime($row['created']);
-            $platform->updated = strtotime($row['updated']);
+            $platform->created = static::strToTime($row['created']);
+            $platform->updated = static::strToTime($row['updated']);
             $this->fixPlatformSettings($platform, false);
         }
 
@@ -480,18 +480,18 @@ EOD;
                 $platform->enabled = (intval($row['enabled']) === 1);
                 $platform->enableFrom = null;
                 if (!is_null($row['enable_from'])) {
-                    $platform->enableFrom = strtotime($row['enable_from']);
+                    $platform->enableFrom = static::strToTime($row['enable_from']);
                 }
                 $platform->enableUntil = null;
                 if (!is_null($row['enable_until'])) {
-                    $platform->enableUntil = strtotime($row['enable_until']);
+                    $platform->enableUntil = static::strToTime($row['enable_until']);
                 }
                 $platform->lastAccess = null;
                 if (!is_null($row['last_access'])) {
-                    $platform->lastAccess = strtotime($row['last_access']);
+                    $platform->lastAccess = static::strToTime($row['last_access']);
                 }
-                $platform->created = strtotime($row['created']);
-                $platform->updated = strtotime($row['updated']);
+                $platform->created = static::strToTime($row['created']);
+                $platform->updated = static::strToTime($row['updated']);
                 $this->fixPlatformSettings($platform, false);
                 $platforms[] = $platform;
             }
@@ -552,8 +552,8 @@ EOD;
                 $settings = [];
             }
             $context->setSettings($settings);
-            $context->created = strtotime($row['created']);
-            $context->updated = strtotime($row['updated']);
+            $context->created = static::strToTime($row['created']);
+            $context->updated = static::strToTime($row['updated']);
         }
 
         return $ok;
@@ -778,8 +778,8 @@ EOD;
                 $resourceLink->primaryResourceLinkId = null;
             }
             $resourceLink->shareApproved = (is_null($row['share_approved'])) ? null : (intval($row['share_approved']) === 1);
-            $resourceLink->created = strtotime($row['created']);
-            $resourceLink->updated = strtotime($row['updated']);
+            $resourceLink->created = static::strToTime($row['created']);
+            $resourceLink->updated = static::strToTime($row['updated']);
         }
 
         return $ok;
@@ -989,8 +989,8 @@ EOD;
                 $userResult->setResourceLink($resourceLink);
                 $userResult->ltiUserId = $row['lti_user_id'];
                 $userResult->ltiResultSourcedId = $row['lti_result_sourcedid'];
-                $userResult->created = strtotime($row['created']);
-                $userResult->updated = strtotime($row['updated']);
+                $userResult->created = static::strToTime($row['created']);
+                $userResult->updated = static::strToTime($row['updated']);
                 if (is_null($idScope)) {
                     $userResults[] = $userResult;
                 } else {
@@ -1186,9 +1186,9 @@ EOD;
                     }
                     $accessToken->scopes = $scopes;
                     $accessToken->token = $row['token'];
-                    $accessToken->expires = strtotime($row['expires']);
-                    $accessToken->created = strtotime($row['created']);
-                    $accessToken->updated = strtotime($row['updated']);
+                    $accessToken->expires = static::strToTime($row['expires']);
+                    $accessToken->created = static::strToTime($row['created']);
+                    $accessToken->updated = static::strToTime($row['updated']);
                     $ok = true;
                 }
             }
@@ -1292,7 +1292,7 @@ EOD;
                 $row = array_change_key_case($row);
                 $shareKey->resourceLinkId = intval($row['resource_link_pk']);
                 $shareKey->autoApprove = (intval($row['auto_approve']) === 1);
-                $shareKey->expires = strtotime($row['expires']);
+                $shareKey->expires = static::strToTime($row['expires']);
                 $ok = true;
             }
         }
@@ -1394,8 +1394,8 @@ EOD;
                 $userResult->setResourceLinkId(intval($row['resource_link_pk']));
                 $userResult->ltiUserId = $row['lti_user_id'];
                 $userResult->ltiResultSourcedId = $row['lti_result_sourcedid'];
-                $userResult->created = strtotime($row['created']);
-                $userResult->updated = strtotime($row['updated']);
+                $userResult->created = static::strToTime($row['created']);
+                $userResult->updated = static::strToTime($row['updated']);
                 $ok = true;
             }
         }
@@ -1544,18 +1544,18 @@ EOD;
             $tool->enabled = (intval($row['enabled']) === 1);
             $tool->enableFrom = null;
             if (!is_null($row['enable_from'])) {
-                $tool->enableFrom = strtotime($row['enable_from']);
+                $tool->enableFrom = static::strToTime($row['enable_from']);
             }
             $tool->enableUntil = null;
             if (!is_null($row['enable_until'])) {
-                $tool->enableUntil = strtotime($row['enable_until']);
+                $tool->enableUntil = static::strToTime($row['enable_until']);
             }
             $tool->lastAccess = null;
             if (!is_null($row['last_access'])) {
-                $tool->lastAccess = strtotime($row['last_access']);
+                $tool->lastAccess = static::strToTime($row['last_access']);
             }
-            $tool->created = strtotime($row['created']);
-            $tool->updated = strtotime($row['updated']);
+            $tool->created = static::strToTime($row['created']);
+            $tool->updated = static::strToTime($row['updated']);
             $this->fixToolSettings($tool, false);
             $ok = true;
         }
@@ -1730,18 +1730,18 @@ EOD;
                 $tool->enabled = (intval($row['enabled']) === 1);
                 $tool->enableFrom = null;
                 if (!is_null($row['enable_from'])) {
-                    $tool->enableFrom = strtotime($row['enable_from']);
+                    $tool->enableFrom = static::strToTime($row['enable_from']);
                 }
                 $tool->enableUntil = null;
                 if (!is_null($row['enable_until'])) {
-                    $tool->enableUntil = strtotime($row['enable_until']);
+                    $tool->enableUntil = static::strToTime($row['enable_until']);
                 }
                 $tool->lastAccess = null;
                 if (!is_null($row['last_access'])) {
-                    $tool->lastAccess = strtotime($row['last_access']);
+                    $tool->lastAccess = static::strToTime($row['last_access']);
                 }
-                $tool->created = strtotime($row['created']);
-                $tool->updated = strtotime($row['updated']);
+                $tool->created = static::strToTime($row['created']);
+                $tool->updated = static::strToTime($row['updated']);
                 $this->fixToolSettings($tool, false);
                 $tools[] = $tool;
             }

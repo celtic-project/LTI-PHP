@@ -67,8 +67,8 @@ EOD;
                 $userResult->setResourceLink($resourceLink);
                 $userResult->ltiUserId = $row['lti_user_id'];
                 $userResult->ltiResultSourcedId = $row['lti_result_sourcedid'];
-                $userResult->created = strtotime($row['created']);
-                $userResult->updated = strtotime($row['updated']);
+                $userResult->created = static::strToTime($row['created']);
+                $userResult->updated = static::strToTime($row['updated']);
                 if (is_null($idScope)) {
                     $userResults[] = $userResult;
                 } else {

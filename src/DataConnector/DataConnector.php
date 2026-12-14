@@ -684,6 +684,23 @@ class DataConnector
     }
 
     /**
+     * Parse a string as a datetime value.
+     *
+     * @param string $str  String representation of datetime value
+     *
+     * @return int|null
+     */
+    protected static function strToTime(string $str): ?int
+    {
+        $time = \strtotime($str);
+        if ($time === false) {
+            $time = null;
+        }
+
+        return $time;
+    }
+
+    /**
      * Adjust the settings for any platform properties being stored as a setting value.
      *
      * @param Platform $platform  Platform object
