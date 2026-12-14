@@ -158,7 +158,7 @@ class Membership extends Service
         $endpoint = $this->endpoint;
         do {
             $http = $this->send('GET', $parameters);
-            $ok = $http->ok;
+            $ok = $http->ok && Util::isObject($http->responseJson, 'Response body');
             $url = '';
             if ($ok) {
                 $members = [];
@@ -325,7 +325,7 @@ class Membership extends Service
 // If a result sourcedid is provided save the user
                             if ($isLink) {
                                 $doSave = false;
-                                if (is_array($messages)) {
+                                if (!empty($messages)) {
                                     foreach ($messages as $message) {
                                         if (!is_object($message)) {
                                             Util::setMessage(true,
@@ -360,7 +360,7 @@ class Membership extends Service
                                                 $doSave = true;
                                             }
                                             $username = null;
-                                            if (is_object($message->ext)) {
+                                            if (isset($message->ext) && is_object($message->ext)) {
                                                 if (!empty($message->ext->username)) {
                                                     $username = Util::checkString($message->ext, 'membership/message/ext/username');
                                                 } elseif (!empty($message->ext->user_username)) {
@@ -371,7 +371,7 @@ class Membership extends Service
                                                         'membership/message/ext/d2l_username');
                                                 }
                                             }
-                                            if (empty($username) && is_object($message->custom)) {
+                                            if (empty($username) && isset($message->custom) && is_object($message->custom)) {
                                                 if (!empty($message->custom->username)) {
                                                     $username = Util::checkString($message->custom,
                                                         'membership/message/custom/username');
@@ -496,7 +496,7 @@ class Membership extends Service
                         $groupenrollments = [];
                         if ($isLink) {
                             $doSave = false;
-                            if (is_array($messages)) {
+                            if (!empty($messages)) {
                                 foreach ($messages as $message) {
                                     if (!is_object($message)) {
                                         Util::setMessage(true,

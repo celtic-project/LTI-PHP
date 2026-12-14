@@ -6,6 +6,7 @@ namespace ceLTIc\LTI\Service;
 use ceLTIc\LTI\User;
 use ceLTIc\LTI\AssessmentControlAction;
 use ceLTIc\LTI\ResourceLink;
+use ceLTIc\LTI\Util;
 
 /**
  * Class to implement the Assessment Control service
@@ -86,7 +87,7 @@ class AssessmentControl extends Service
         }
         $data = json_encode($json);
         $http = $this->send('POST', null, $data);
-        if ($http->ok) {
+        if ($http->ok && Util::isObject($http->responseJson, 'Response body')) {
             $http->ok = !empty($http->responseJson->status) && is_string($http->responseJson->status);
             if ($http->ok) {
                 $status = $http->responseJson->status;

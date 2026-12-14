@@ -121,7 +121,7 @@ class LinkContent extends Service
         do {
             $this->mediaType = self::MEDIA_TYPE_CONTENT_ITEMS;
             $http = $this->send('GET', $params);
-            $ok = $http->ok && !is_null($http->responseJson);
+            $ok = $http->ok && Util::isObject($http->responseJson, 'Response body');
             $url = '';
             if ($ok) {
                 $items = Util::checkArray($http->responseJson, 'items', true);
@@ -225,9 +225,7 @@ class LinkContent extends Service
         $this->mediaType = self::MEDIA_TYPE_CONTENT_ITEM;
         $http = $this->send('GET');
         if ($http->ok && !empty($http->responseJson)) {
-            if (!is_object($http->responseJson)) {
-                Util::setMessage(true, 'The response must be an object (' . gettype($http->responseJson) . ' found)');
-            } else {
+            if (Util::isObject($http->responseJson, 'Response body')) {
                 $contentItem = ContentItem::fromJsonItem($http->responseJson);
                 if (empty($contentItem)) {
                     $contentItem = false;

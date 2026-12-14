@@ -224,9 +224,7 @@ class LineItem extends AssignmentGrade
         $http = $this->send('GET');
         $this->scope = self::$SCOPE;
         if ($http->ok && !empty($http->responseJson)) {
-            if (!is_object($http->responseJson)) {
-                Util::setMessage(true, 'The response must be an object (' . gettype($http->responseJson) . ' found)');
-            } else {
+            if (Util::isObject($http->responseJson, 'Response body')) {
                 $lineItem = $this->toLineItem($this->getPlatform(), $http->responseJson);
                 if (empty($lineItem)) {
                     $lineItem = false;
@@ -282,11 +280,8 @@ class LineItem extends AssignmentGrade
                 $lineItem->gradesReleased = $gradesReleased;
             }
             if (!empty($json->submissionReview)) {
-                if (is_object($json->submissionReview)) {
+                if (Util::isObject($json->submissionReview, 'The \'submissionReview\' element')) {
                     $lineItem->submissionReview = SubmissionReview::fromJsonObject($json->submissionReview);
-                } else {
-                    Util::setMessage(true,
-                        'The \'submissionReview\' element must be an object (' . gettype($json->submissionReview) . ' found)');
                 }
             }
         } else {

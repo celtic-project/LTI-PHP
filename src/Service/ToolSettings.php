@@ -103,10 +103,7 @@ class ToolSettings extends Service
         $http = $this->send('GET', $parameter);
         if ($http->ok) {
             if ($this->simple) {
-                if (!is_object($http->responseJson)) {
-                    Util::setMessage(true, 'The response must be an object');
-                    $response = false;
-                } else {
+                if (Util::isObject($http->responseJson, 'Response body')) {
                     $response = Util::jsonDecode(json_encode($http->responseJson), true);
                     if (is_array($response)) {
                         $response = $this->checkSettings($response);
@@ -115,7 +112,7 @@ class ToolSettings extends Service
                         $response = false;
                     }
                 }
-            } else {
+            } elseif (Util::isObject($http->responseJson, 'Response body')) {
                 $graph = Util::checkArray($http->responseJson, '@graph', true, true);
                 if (!empty($graph)) {
                     $response = [];
@@ -139,7 +136,7 @@ class ToolSettings extends Service
                                 }
                             }
                         }
-                        if (($response !== false) && in_array($level->{'@type'}, self::$LEVEL_NAMES)) {
+                        if (($response !== false) && isset($level->{'@type'}) && in_array($level->{'@type'}, self::$LEVEL_NAMES)) {
                             $response[self::$LEVEL_NAMES[$level->{'@type'}]] = $settings;
                         }
                     }

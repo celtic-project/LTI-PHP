@@ -891,6 +891,24 @@ EOD;
     }
 
     /**
+     * Check if a value is an object.
+     *
+     * @param mixed $value  Value to check
+     * @param string $name  Name of element
+     *
+     * @return bool  True if value is an object
+     */
+    public static function isObject(mixed $value, string $name): bool
+    {
+        $ok = \is_object($value);
+        if (!$ok) {
+            self::setMessage(true, "{$name} must be an object (" . gettype($value) . ' found)');
+        }
+
+        return $ok;
+    }
+
+    /**
      * Get the named object element from object.
      *
      * @param object $obj         Object containing the element
