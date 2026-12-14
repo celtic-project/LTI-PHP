@@ -817,19 +817,19 @@ EOD;
         } elseif (!is_null($contextId)) {
             $sql = <<< EOD
 UPDATE {$this->dbTableName(static::RESOURCE_LINK_TABLE_NAME)}
-SET consumer_pk = ?, title = ?, lti_resource_link_id = ?, settings = ?,
+SET consumer_pk = ?, context_pk = ?, title = ?, lti_resource_link_id = ?, settings = ?,
   primary_resource_link_pk = ?, share_approved = ?, updated = ?
-WHERE (context_pk = ?) AND (resource_link_pk = ?)
+WHERE (resource_link_pk = ?)
 EOD;
             $params = [
                 $consumerId,
+                $contextId,
                 $resourceLink->title,
                 $resourceLink->getId(),
                 Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now,
-                $contextId,
                 $id
             ];
         } else {

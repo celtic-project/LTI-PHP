@@ -761,13 +761,13 @@ EOD;
         } elseif (!is_null($contextId)) {
             $sql = <<< EOD
 UPDATE {$this->dbTableName(static::RESOURCE_LINK_TABLE_NAME)} SET
-  consumer_pk = ?, title = ?, lti_resource_link_id = ?, settings = ?,
+  consumer_pk = ?, context_pk = ?, title = ?, lti_resource_link_id = ?, settings = ?,
   primary_resource_link_pk = ?, share_approved = ?, updated = ?
-WHERE (context_pk = ?) AND (resource_link_pk = ?)
+WHERE (resource_link_pk = ?)
 EOD;
             $stmt = $this->db->prepare($sql);
-            $stmt->bind_param('sssssisii', $consumerId, $resourceLink->title, $rid, $settingsValue, $primaryResourceLinkId,
-                $approved, $now, $contextId, $id);
+            $stmt->bind_param('sissssisi', $consumerId, $contextId, $resourceLink->title, $rid, $settingsValue,
+                $primaryResourceLinkId, $approved, $now, $id);
         } else {
             $sql = <<< EOD
 UPDATE {$this->dbTableName(static::RESOURCE_LINK_TABLE_NAME)} SET

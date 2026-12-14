@@ -828,19 +828,19 @@ EOD;
         } elseif (!is_null($contextId)) {
             $sql = <<< EOD
 UPDATE {$this->dbTableName(static::RESOURCE_LINK_TABLE_NAME)}
-SET consumer_pk = $1, title = $2, lti_resource_link_id = $3, settings = $4,
-  primary_resource_link_pk = $5, share_approved = $6, updated = $7
-WHERE (context_pk = $8) AND (resource_link_pk = $9)
+SET consumer_pk = $1, context_pk = $2, title = $3, lti_resource_link_id = $4, settings = $5,
+  primary_resource_link_pk = $6, share_approved = $7, updated = $8
+WHERE (resource_link_pk = $9)
 EOD;
             $params = [
                 $consumerId,
+                $contextId,
                 $resourceLink->title,
                 $resourceLink->getId(),
                 Util::jsonEncode($resourceLink->getSettings()),
                 $resourceLink->primaryResourceLinkId,
                 $resourceLink->shareApproved,
                 $now,
-                $contextId,
                 $id
             ];
         } else {
