@@ -1306,7 +1306,11 @@ trait System
                         $this->setReason('\'iat\' claim must not have a value greater than \'exp\' claim');
                     }
                     if ($this->ok || $generateWarnings) {
-                        $nonce = $this->getClaimString('jti', true, true, $generateWarnings);
+                        $nonce = new PlatformNonce($platform, $this->getClaimString('jti', true, true, $generateWarnings));
+                        $this->ok = !$nonce->load();
+                        if ($this->ok) {
+                            $this->ok = $nonce->save();
+                        }
                     }
                     if ($this->ok || $generateWarnings) {
                         $iss = $this->getClaimString('iss', true, true, $generateWarnings);
