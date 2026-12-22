@@ -1303,6 +1303,9 @@ EOD;
         $tool->key = $key;
         if (!empty($dataConnector) && $dataConnector->loadTool($tool)) {
             $tool->secret = Util::decrypt($tool->secret);
+            if ($tool->debugMode) {
+                Util::$logLevel = LogLevel::Debug;
+            }
             if ($autoEnable) {
                 $tool->enabled = true;
             }
@@ -1327,6 +1330,9 @@ EOD;
         $tool->initiateLoginUrl = $initiateLoginUrl;
         if (!empty($dataConnector) && $dataConnector->loadTool($tool)) {
             $tool->secret = Util::decrypt($tool->secret);
+            if ($tool->debugMode) {
+                Util::$logLevel = LogLevel::Debug;
+            }
             if ($autoEnable) {
                 $tool->enabled = true;
             }
@@ -1349,6 +1355,9 @@ EOD;
         $tool->setRecordId($id);
         $dataConnector->loadTool($tool);
         $tool->secret = Util::decrypt($tool->secret);
+        if ($tool->debugMode) {
+            Util::$logLevel = LogLevel::Debug;
+        }
 
         return $tool;
     }

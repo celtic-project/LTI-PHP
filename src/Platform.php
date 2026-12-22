@@ -635,6 +635,9 @@ EOD;
         $platform->key = $key;
         if (!empty($dataConnector) && $dataConnector->loadPlatform($platform)) {
             $platform->secret = Util::decrypt($platform->secret);
+            if ($platform->debugMode) {
+                Util::$logLevel = LogLevel::Debug;
+            }
             if ($autoEnable) {
                 $platform->enabled = true;
             }
@@ -663,6 +666,9 @@ EOD;
         $platform->deploymentId = $deploymentId;
         if (!empty($dataConnector) && $dataConnector->loadPlatform($platform)) {
             $platform->secret = Util::decrypt($platform->secret);
+            if ($platform->debugMode) {
+                Util::$logLevel = LogLevel::Debug;
+            }
             if ($autoEnable) {
                 $platform->enabled = true;
             }
@@ -685,6 +691,9 @@ EOD;
         $platform->setRecordId($id);
         $dataConnector->loadPlatform($platform);
         $platform->secret = Util::decrypt($platform->secret);
+        if ($platform->debugMode) {
+            Util::$logLevel = LogLevel::Debug;
+        }
 
         return $platform;
     }

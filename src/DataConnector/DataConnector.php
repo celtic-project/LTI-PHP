@@ -725,9 +725,6 @@ class DataConnector
             $platform->setSetting('_encryption_method');
             $platform->debugMode = $platform->getSetting('_debug', $platform->debugMode ? 'true' : 'false') === 'true';
             $platform->setSetting('_debug');
-            if ($platform->debugMode) {
-                Util::$logLevel = LogLevel::Debug;
-            }
         } else {
             $platform->setSetting('_authorization_server_id',
                 !empty($platform->authorizationServerId) ? $platform->authorizationServerId : null);
@@ -760,9 +757,6 @@ class DataConnector
             $tool->setSetting('_encryption_method');
             $tool->debugMode = $tool->getSetting('_debug', $tool->debugMode ? 'true' : 'false') === 'true';
             $tool->setSetting('_debug');
-            if ($tool->debugMode) {
-                Util::$logLevel = LogLevel::Debug;
-            }
         } else {
             $tool->setSetting('_jku', !empty($tool->jku) ? $tool->jku : null);
             $tool->setSetting('_kid', !empty($tool->kid) ? $tool->kid : null);
