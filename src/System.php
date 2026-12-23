@@ -701,13 +701,11 @@ trait System
             ];
             switch ($ltiVersion) {
                 case LtiVersion::V1:
-                    if (in_array(substr($role, 0, 53),
-                            ['http://purl.imsglobal.org/vocab/lis/v2/system/person#',
-                                'http://purl.imsglobal.org/vocab/lis/v2/system/person/'])) {
+                    if (str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/system/person#') ||
+                        str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/system/person/')) {
                         $role = 'urn:lti:sysrole:ims/lis/' . substr($role, 53);
-                    } elseif (in_array(substr($role, 0, 58),
-                            ['http://purl.imsglobal.org/vocab/lis/v2/institution/person#',
-                                'http://purl.imsglobal.org/vocab/lis/v2/institution/person/'])) {
+                    } elseif (str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/institution/person#') ||
+                        str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/institution/person/')) {
                         $role = 'urn:lti:instrole:ims/lis/' . substr($role, 58);
                     } elseif (str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/membership#')) {
                         $principalRole = substr($role, 50);
@@ -739,9 +737,8 @@ trait System
                         } else {
                             $role = 'urn:lti:role:ims/lis/' . substr($role, 50);
                         }
-                    } elseif (in_array(substr($role, 0, 46),
-                            ['http://purl.imsglobal.org/vocab/lis/v2/person#',
-                                'http://purl.imsglobal.org/vocab/lis/v2/person/'])) {
+                    } elseif (str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/person#') ||
+                        str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/person/')) {
                         if (in_array(substr($role, 46), $systemRoles)) {
                             $role = 'urn:lti:sysrole:ims/lis/' . substr($role, 46);
                         } elseif (in_array(substr($role, 46), $institutionRoles)) {
@@ -758,7 +755,9 @@ trait System
                                 $roles))) {
                         $role = '';
                     }
-                    $role = str_replace('#', '/', $role);
+                    if (str_starts_with($role, 'urn:lti:')) {
+                        $role = str_replace('#', '/', $role);
+                    }
                     break;
                 case LtiVersion::V2:
                     $prefix = '';
@@ -789,14 +788,12 @@ trait System
                         } else {
                             $role = substr($role, 21);
                         }
-                    } elseif (in_array(substr($role, 0, 53),
-                            ['http://purl.imsglobal.org/vocab/lis/v2/system/person#',
-                                'http://purl.imsglobal.org/vocab/lis/v2/system/person/'])) {
+                    } elseif (str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/system/person#') ||
+                        str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/system/person/')) {
                         $prefix = 'http://purl.imsglobal.org/vocab/lis/v2/person';
                         $role = substr($role, 53);
-                    } elseif (in_array(substr($role, 0, 58),
-                            ['http://purl.imsglobal.org/vocab/lis/v2/institution/person#',
-                                'http://purl.imsglobal.org/vocab/lis/v2/institution/person/'])) {
+                    } elseif (str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/institution/person#') ||
+                        str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/institution/person/')) {
                         $prefix = 'http://purl.imsglobal.org/vocab/lis/v2/person';
                         $role = substr($role, 58);
                     } elseif (str_starts_with($role, 'http://purl.imsglobal.org/vocab/lis/v2/membership#')) {
@@ -833,13 +830,10 @@ trait System
                             $role = substr($role, 50);
                         }
                     }
-                    if (!empty($role)) {
+                    if (!empty($prefix) && !empty($role)) {
                         $pos = strrpos($role, '/');
                         if ((str_contains($role, '#')) || ($pos !== false)) {
                             $prefix .= '/';
-                            if ($pos !== false) {
-                                $role = substr($role, 0, $pos) . '#' . substr($role, $pos + 1);
-                            }
                         } else {
                             $prefix .= '#';
                         }
@@ -921,9 +915,6 @@ trait System
                         $pos = strrpos($role, '/');
                         if ((str_contains($role, '#')) || ($pos !== false)) {
                             $prefix .= '/';
-                            if ($pos !== false) {
-                                $role = substr($role, 0, $pos) . '#' . substr($role, $pos + 1);
-                            }
                         } else {
                             $prefix .= '#';
                         }
