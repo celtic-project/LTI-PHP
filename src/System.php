@@ -1578,7 +1578,14 @@ trait System
                 }
                 if (isset($this->rawParameters['tool_state'])) {  // Relaunch?
                     $state = $this->rawParameters['tool_state'];
-                    if (!$disableCookieCheck) {
+                    $nonce = new PlatformNonce($this->platform, $state);
+                    $this->ok = $nonce->load();
+                    if ($this->ok) {
+                        $this->ok = $nonce->delete();
+                    } else {
+                        $this->setReason("Invalid tool_state parameter: '{$state}'");
+                    }
+                    if ($this->ok && !$disableCookieCheck) {
                         $parts = explode('.', $state);
                         $session->openSession();
                         if (($cookie->numCookies() <= 0) && !isset($_POST['_new_window'])) {  // Reopen in a new window
@@ -1591,13 +1598,6 @@ trait System
                         }
                         unset($this->rawParameters['_new_window']);
                         Util::setTestCookie(true);
-                    }
-                    $nonce = new PlatformNonce($this->platform, $state);
-                    $this->ok = $nonce->load();
-                    if ($this->ok) {
-                        $this->ok = $nonce->delete();
-                    } else {
-                        $this->setReason("Invalid tool_state parameter: '{$state}'");
                     }
                 }
                 if (!empty($_SERVER['QUERY_STRING'])) {
