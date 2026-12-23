@@ -1120,7 +1120,8 @@ class Tool
             $parameters = Util::getRequestParameters();
             $body = Util::jsonEncode($toolConfig);
             $headers = "Content-type: application/json; charset=UTF-8";
-            if (!empty($parameters['registration_token'])) {
+            if (!empty($parameters['registration_token']) &&
+                (preg_match('/\A[A-Za-z0-9._~+\/-]+=*\z/', $parameters['registration_token']) === 1)) {
                 $headers .= "\nAuthorization: Bearer {$parameters['registration_token']}";
             }
             $http = new HttpMessage($platformConfig['registration_endpoint'], 'POST', $body, $headers);
