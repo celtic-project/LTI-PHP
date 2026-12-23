@@ -1598,7 +1598,8 @@ EOD;
         if ($this->ok || $generateWarnings) {
             if (isset($this->messageParameters['role_scope_mentor'])) {
                 if (!isset($this->messageParameters['roles']) ||
-                    !in_array('urn:lti:role:ims/lis/Mentor', self::parseRoles($this->messageParameters['roles']))) {
+                    !in_array('urn:lti:role:ims/lis/Mentor',
+                        self::parseRoles($this->messageParameters['roles'], LtiVersion::V1, true))) {
                     $this->setError('Found role_scope_mentor parameter without a Mentor role', Util::$strictMode, $generateWarnings);
                 }
             }
