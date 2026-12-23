@@ -732,6 +732,9 @@ trait System
                                 $role = "urn:lti:role:ims/lis/TeachingAssistant#{$subroles[1]}";
                             } else {
                                 $role = "urn:lti:role:ims/lis/{$subroles[0]}/{$subroles[1]}";
+                                if ($addPrincipalRole) {
+                                    $parsedRoles[] = "urn:lti:role:ims/lis/{$subroles[0]}";
+                                }
                             }
                         } else {
                             $role = 'urn:lti:role:ims/lis/' . substr($role, 50);
@@ -775,6 +778,9 @@ trait System
                                 $role = "TeachingAssistant#{$subroles[1]}";
                             } else {
                                 $role = "{$subroles[0]}#{$subroles[1]}";
+                                if ($addPrincipalRole) {
+                                    $parsedRoles[] = $subroles[0];
+                                }
                             }
                         } elseif ((count($subroles) === 1) && (!empty(preg_grep("/^http:\/\/purl.imsglobal.org\/vocab\/lis\/v2\/membership\/{$subroles[0]}#.*$/",
                                     $roles)) ||
@@ -819,6 +825,9 @@ trait System
                                 $role = "TeachingAssistant#{$subroles[1]}";
                             } else {
                                 $role = "{$subroles[0]}#{$subroles[1]}";
+                                if ($addPrincipalRole) {
+                                    $parsedRoles[] = $subroles[0];
+                                }
                             }
                         } else {
                             $role = substr($role, 50);
