@@ -1713,11 +1713,17 @@ trait System
             if (in_array(Item::TYPE_LTI_ASSIGNMENT, $types)) {
                 $mediaTypes[] = Item::LTI_ASSIGNMENT_MEDIA_TYPE;
             }
-            if (in_array('html', $types) && !in_array('*/*', $mediaTypes)) {
+            if (in_array(Item::TYPE_HTML, $types) && !in_array('*/*', $mediaTypes)) {
                 $mediaTypes[] = 'text/html';
             }
-            if (in_array('image', $types) && !in_array('*/*', $mediaTypes)) {
+            if (in_array(Item::TYPE_IMAGE, $types) && !in_array('*/*', $mediaTypes)) {
                 $mediaTypes[] = 'image/*';
+            }
+            if (in_array(Item::TYPE_LINK, $types) && !in_array('*/*', $mediaTypes)) {
+                $mediaTypes[] = 'text/html';
+            }
+            if (in_array(Item::TYPE_FILE, $types) && !in_array('*/*', $mediaTypes)) {
+                $mediaTypes[] = '*/*';
             }
             $mediaTypes = array_unique($mediaTypes);
             $this->messageParameters['accept_media_types'] = implode(',', $mediaTypes);
