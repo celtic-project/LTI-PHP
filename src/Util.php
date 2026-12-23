@@ -522,6 +522,17 @@ final class Util
     public static function sendForm(string $url, array $params, string $target = '', string $javascript = '',
         bool $disableNewIfTop = false, bool $useGet = false): string
     {
+        if ($useGet) {  // Extract any query parameters from GET URL
+            $queryString = parse_url($url, PHP_URL_QUERY);
+            if ($queryString) {
+                $pos = strpos($url, "?{$queryString}");
+                if ($pos !== false) {
+                    $url = substr($url, 0, $pos);
+                }
+                $params = array_merge(OAuth\OAuthUtil::parse_parameters($queryString), $params);
+            }
+        }
+
         $url = htmlentities($url, ENT_COMPAT | ENT_HTML401, 'UTF-8');
         if (empty($target)) {
             $target = '_self';
