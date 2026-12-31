@@ -1056,7 +1056,10 @@ trait System
     {
         $header = '';
         if (!empty($url)) {
+            $encryptionMethod = $this->encryptionMethod;  // No need for encryption on direct requests
+            $this->encryptionMethod = null;
             $header = $this->addSignature($url, $data, $method, $type);
+            $this->encryptionMethod = $encryptionMethod;
         }
 
         return $header;
