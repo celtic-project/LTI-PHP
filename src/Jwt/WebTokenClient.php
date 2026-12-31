@@ -15,7 +15,7 @@ use ceLTIc\LTI\Util;
 use ceLTIc\LTI\Http\HttpMessage;
 
 /**
- * Class to implement the JWT interface using the Web Token JWT Framework library from https://web-token.spomky-labs.com.
+ * Class to implement the JWT interface using the JWT Framework library from https://github.com/web-token/jwt-framework.
  *
  * @author  Stephen P Vickers <stephen@spvsoftwareproducts.com>
  * @copyright  SPV Software Products
@@ -321,7 +321,12 @@ class WebTokenClient implements ClientInterface
                                 $jwksUrl = $jku;
                             }
                             $jwks = $this->fetchPublicKey($jwksUrl, $this->getHeader('kid'));
-                            $ok = $jwsVerifier->verifyWithKeySet($this->jwt, $jwks, 0);
+                            if (!method_exists($jwsVerifier, 'verify')) {  // Version 3
+                                $ok = $jwsVerifier->verifyWithKeySet($this->jwt, $jwks, 0);
+                            } else {  // Version 4+
+                                $result = $jwsVerifier->verify($this->jwt, $jwks, 0);
+                                $ok = $result->isVerified();
+                            }
                             if ($ok) {
                                 $publicKey = Util::jsonEncode($jwks->get($this->getHeader('kid'))->all());
                             }
@@ -376,18 +381,6 @@ class WebTokenClient implements ClientInterface
     public static function sign(array $payload, string $signatureMethod, string $privateKey, ?string $kid = null,
         ?string $jku = null, ?string $encryptionMethod = null, ?string $publicKey = null): string
     {
-        $sig = match ($signatureMethod) {
-            'ES512' => new Signature\Algorithm\ES512(),
-            'ES384' => new Signature\Algorithm\ES384(),
-            'ES256' => new Signature\Algorithm\ES256(),
-            'RS512' => new Signature\Algorithm\RS512(),
-            'RS384' => new Signature\Algorithm\RS384(),
-            default => null
-        };
-        if (empty($sig)) {
-            $signatureMethod = 'RS256';
-            $sig = new Signature\Algorithm\RS256();
-        }
         $jwk = self::getJwk($privateKey, ['alg' => $signatureMethod, 'use' => 'sig']);
         $headers = ['typ' => 'JWT', 'alg' => $signatureMethod];
         if (!empty($kid)) {
@@ -408,8 +401,10 @@ class WebTokenClient implements ClientInterface
         );
         $jwsBuilder = new Signature\JWSBuilder($algorithmManager);
         $jsonPayload = Util::jsonEncode($payload);
-        $jws = $jwsBuilder->create()
-            ->withPayload($jsonPayload)
+        if (method_exists($jwsBuilder, 'create')) {  // Version 4 or earlier
+            $jwsBuilder = $jwsBuilder->create();
+        }
+        $jws = $jwsBuilder->withPayload($jsonPayload)
             ->addSignature($jwk, $headers)
             ->build();
         $serializer = new Signature\Serializer\CompactSerializer();
@@ -430,25 +425,38 @@ class WebTokenClient implements ClientInterface
                     $compressionMethodManager = new Encryption\Compression\CompressionMethodManager([new Encryption\Compression\Deflate()]);
                     $jweBuilder = new Encryption\JWEBuilder($keyEncryptionAlgorithmManager, $contentEncryptionAlgorithmManager,
                         $compressionMethodManager);
-                    $jwe = $jweBuilder
-                        ->create()
-                        ->withPayload($jwt)
+                    if (method_exists($jweBuilder, 'create')) {  // Version 4 or earlier
+                        $jweBuilder = $jweBuilder->create();
+                    }
+                    $jwe = $jweBuilder->withPayload($jwt)
                         ->withSharedProtectedHeader(['alg' => $keyEnc, 'enc' => $encryptionMethod, 'zip' => 'DEF'])
                         ->addRecipient($jwk)
                         ->build();
                 } else {
                     $jwk = self::getJwk($publicKey, ['alg' => $keyEnc, 'use' => 'enc']);
-                    $encryptionAlgorithmManager = new Core\AlgorithmManager([
-                        new Encryption\Algorithm\KeyEncryption\RSAOAEP256(),
-                        new Encryption\Algorithm\ContentEncryption\A128CBCHS256(),
-                        new Encryption\Algorithm\ContentEncryption\A192CBCHS384(),
-                        new Encryption\Algorithm\ContentEncryption\A256CBCHS512(),
-                        ]
-                    );
-                    $jweBuilder = new Encryption\JWEBuilder($encryptionAlgorithmManager);
-                    $jwe = $jweBuilder
-                        ->create()
-                        ->withPayload($jwt)
+                    if (method_exists('Jose\Component\Encryption\JWEBuilder', 'create')) {  // Version 4 or earlier
+                        $encryptionAlgorithmManager = new Core\AlgorithmManager([
+                            new Encryption\Algorithm\KeyEncryption\RSAOAEP256(),
+                            new Encryption\Algorithm\ContentEncryption\A128CBCHS256(),
+                            new Encryption\Algorithm\ContentEncryption\A192CBCHS384(),
+                            new Encryption\Algorithm\ContentEncryption\A256CBCHS512(),
+                            ]
+                        );
+                        $jweBuilder = (new Encryption\JWEBuilder($encryptionAlgorithmManager))->create();
+                    } else {
+                        $encryptionAlgorithmManager = new Core\AlgorithmManager([
+                            new Encryption\Algorithm\KeyEncryption\RSAOAEP256(),
+                            ]
+                        );
+                        $contentAlgorithmManager = new Core\AlgorithmManager([
+                            new Encryption\Algorithm\ContentEncryption\A128CBCHS256(),
+                            new Encryption\Algorithm\ContentEncryption\A192CBCHS384(),
+                            new Encryption\Algorithm\ContentEncryption\A256CBCHS512(),
+                            ]
+                        );
+                        $jweBuilder = new Encryption\JWEBuilder($encryptionAlgorithmManager, $contentAlgorithmManager);
+                    }
+                    $jwe = $jweBuilder->withPayload($jwt)
                         ->withSharedProtectedHeader(['alg' => $keyEnc, 'enc' => $encryptionMethod])
                         ->addRecipient($jwk)
                         ->build();
@@ -509,12 +517,17 @@ class WebTokenClient implements ClientInterface
         }
         try {
             if (str_starts_with($signatureMethod, 'RS')) {
-                $jwk = KeyManagement\JWKFactory::createFromKey($pemKey, null, $additionalValues);
+                if (!method_exists('\Jose\Component\KeyManagement\JWKFactory', 'fromKey')) {  // Version 4 or earlier
+                    $jwk = KeyManagement\JWKFactory::createFromKey($pemKey, null, $additionalValues);
+                } else {
+                    $jwkFactory = new KeyManagement\JWKFactory();
+                    $jwk = $jwkFactory->fromKey($pemKey, null, $additionalValues);
+                }
                 $jwk = $jwk->toPublic();
                 $rsa = KeyManagement\KeyConverter\RSAKey::createFromJWK($jwk);
                 $key = $rsa::toPublic($rsa);
                 $keys['keys'][] = $key->toArray();
-            } else {
+            } elseif (str_starts_with($signatureMethod, 'ES')) {
                 $jwk = KeyManagement\KeyConverter\ECKey::createFromPEM($pemKey);
                 $key = $jwk::toPublic($jwk);
                 $keys['keys'][] = array_merge($additionalValues, $key->toArray());
@@ -542,7 +555,13 @@ class WebTokenClient implements ClientInterface
         $ok = false;
         if ($this->jwe) {
             $keyEnc = $this->jwe->getSharedProtectedHeaderParameter('alg');
-            $jwk = KeyManagement\JWKFactory::createFromKey($privateKey, null, ['alg' => $keyEnc, 'use' => 'enc']);
+            $additionalValues = ['alg' => $keyEnc, 'use' => 'enc'];
+            if (!method_exists('\Jose\Component\KeyManagement\JWKFactory', 'fromKey')) {  // Version 4 or earlier
+                $jwk = KeyManagement\JWKFactory::createFromKey($privateKey, null, $additionalValues);
+            } else {
+                $jwkFactory = new KeyManagement\JWKFactory();
+                $jwk = $jwkFactory->fromKey($privateKey, null, $additionalValues);
+            }
             if (class_exists('Jose\Component\Encryption\Compression\CompressionMethodManager')) {  // Prior to version 4
                 $keyEncryptionAlgorithmManager = new Core\AlgorithmManager([new Encryption\Algorithm\KeyEncryption\RSAOAEP256()]);
                 $contentEncryptionAlgorithmManager = new Core\AlgorithmManager(
@@ -555,7 +574,8 @@ class WebTokenClient implements ClientInterface
                 $compressionMethodManager = new Encryption\Compression\CompressionMethodManager([new Encryption\Compression\Deflate()]);
                 $jweDecrypter = new Encryption\JWEDecrypter($keyEncryptionAlgorithmManager, $contentEncryptionAlgorithmManager,
                     $compressionMethodManager);
-            } else {
+                $ok = $jweDecrypter->decryptUsingKey($this->jwe, $jwk, 0);
+            } elseif (method_exists('Jose\Component\Encryption\JWEBuilder', 'create')) {  // Version 4 or earlier
                 $encryptionAlgorithmManager = new Core\AlgorithmManager(
                     [
                     new Encryption\Algorithm\KeyEncryption\RSAOAEP256(),
@@ -565,8 +585,27 @@ class WebTokenClient implements ClientInterface
                     ]
                 );
                 $jweDecrypter = new Encryption\JWEDecrypter($encryptionAlgorithmManager);
+                $ok = $jweDecrypter->decryptUsingKey($this->jwe, $jwk, 0);
+            } else {  // Version 5
+                $keyAlgorithmManager = new Core\AlgorithmManager(
+                    [
+                    new Encryption\Algorithm\KeyEncryption\RSAOAEP256(),
+                    ]
+                );
+                $contentAlgorithmManager = new Core\AlgorithmManager(
+                    [
+                    new Encryption\Algorithm\ContentEncryption\A128CBCHS256(),
+                    new Encryption\Algorithm\ContentEncryption\A192CBCHS384(),
+                    new Encryption\Algorithm\ContentEncryption\A256CBCHS512()
+                    ]
+                );
+                $jweDecrypter = new Encryption\JWEDecrypter($keyAlgorithmManager, $contentAlgorithmManager);
+                $decrypterResult = $jweDecrypter->decrypt($this->jwe, $jwk, 0);
+                $ok = $decrypterResult->isDecrypted();
+                $this->jwe = $decrypterResult->getJwe();
             }
-            if ($jweDecrypter->decryptUsingKey($this->jwe, $jwk, 0)) {
+
+            if ($ok) {
                 try {
                     $jwt = $this->jwe->getPayload();
                     $serializer = new Signature\Serializer\CompactSerializer();
@@ -594,7 +633,12 @@ class WebTokenClient implements ClientInterface
     {
         $keyValues = Util::jsonDecode($key, true);
         if (!is_array($keyValues)) {
-            $jwk = KeyManagement\JWKFactory::createFromKey($key, null, $additionalValues);
+            if (!method_exists('\Jose\Component\KeyManagement\JWKFactory', 'fromKey')) {  // Version 4 or earlier
+                $jwk = KeyManagement\JWKFactory::createFromKey($key, null, $additionalValues);
+            } else {
+                $jwkFactory = new KeyManagement\JWKFactory();
+                $jwk = $jwkFactory->fromKey($key, null, $additionalValues);
+            }
         } else {
             $keyValues = array_merge($keyValues, $additionalValues);
             $jwk = new Core\JWK($keyValues);
